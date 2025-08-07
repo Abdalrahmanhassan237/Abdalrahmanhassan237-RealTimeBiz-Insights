@@ -47,7 +47,64 @@ It integrates **Google Sheets**, **Google Apps Script**, **Power Automate**, and
 - ⏳ Dynamic filtering by product, region, and time period
 - ⏳ WhatsApp or Teams integration for real-time alerts
 
+## 📆 Day 1 – Setup & Base Structure (Aug 7, 2025)
+
+### ✅ What was done:
+
+1. **Created Base Data Structure in Google Sheets:**
+
+   * ✅ Sheet 1 – `Customers`: Contains fields like `CustomerID`, `Name`, `Email`, `Phone`, `Region`, and `Joined Date`.
+   * ✅ Sheet 2 – `Products`: Contains `ProductID`, `Name`, `Category`, `Unit Price`, and `CreatedDate`.
+   * ✅ Sheet 3 – `Transactions`: Contains `TransactionID`, `CustomerID`, `ProductID`, `Quantity`, `Total`, and `TransactionDate`.
+   * ✅ Sheet 4 – `KPIs`: Tracks daily `Total Sales`, `Top Products`, `Total Transactions`, and `Avg Sale`.
+
+2. **Standardized Date Tracking:**
+
+   * Each sheet now includes a proper date column (`Joined Date`, `CreatedDate`, `TransactionDate`) to track when each record is added.
+   * Date format standardized to `yyyy-mm-dd hh:mm` using Google Sheets formatting options.
+
+3. **Implemented Auto-Timestamping with Apps Script:**
+
+   * Created a dynamic `onEdit` trigger that automatically fills the appropriate date column **only once** when a new row is added.
+   * The script detects the relevant column (`CreatedDate`, `Joined Date`, etc.) and sets the timestamp if it’s empty.
+   * Prevents overwriting on future edits.
+
+   ```javascript
+   function onEdit(e) {
+     const sheet = e.source.getActiveSheet();
+     const editedRange = e.range;
+     const row = editedRange.getRow();
+     if (row === 1) return;
+
+     const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+     const possibleDateHeaders = ["CreatedDate", "Joined Date", "TransactionDate", "Date"];
+     const dateColIndex = headers.findIndex(h => possibleDateHeaders.includes(h));
+     if (dateColIndex === -1) return;
+
+     const dateCell = sheet.getRange(row, dateColIndex + 1);
+     if (!dateCell.getValue()) {
+       dateCell.setValue(new Date());
+     }
+   }
+   ```
+
+4. **Data Entry Validation:**
+
+   * Applied dropdown menus in the `Transactions` sheet for selecting `CustomerID` and `ProductID` using **Data Validation** based on the `Customers` and `Products` sheets.
+   * This ensures referential integrity similar to relational databases.
+
+5. **UI & Structure Enhancements:**
+
+   * Applied conditional formatting and color coding per sheet to distinguish tabs (e.g., green for Customers, blue for Transactions).
+   * Used `=TODAY()` for testing but replaced it with static timestamps using Apps Script for accurate data.
+
 ---
+
+## 🔍 Next Steps (Day 2 Preview):
+
+* Develop KPI calculations using Google Apps Script.
+* Start logic for calculating daily total sales, average sale, and top product.
+* Add automation to populate KPIs sheet on edit or schedule.
 
 ## 🧪 How to Use
 
